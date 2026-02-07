@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Checkpoints and large data
+checkpoints/
+*.pt
+tv_download/
+voc2012/JPEGImages/
+voc2012/SegmentationClass/
+
+# Keep voc2012 structure (ImageSets) if present
+!voc2012/ImageSets/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
