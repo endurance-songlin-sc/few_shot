@@ -48,7 +48,7 @@ def _parse_voc_main_txt(txt_path: str) -> list:
     names = []
     if not os.path.isfile(txt_path):
         return names
-    with open(txt_path) as f:
+    with open(txt_path, encoding="utf-8") as f:
         for line in f:
             parts = line.strip().split()
             if len(parts) >= 2 and parts[1] == "1":
@@ -77,7 +77,7 @@ class PASCAL5iDataset(Dataset):
         crop_size: int = 417,
         episodes_per_epoch: int = 1000,
     ):
-        self.root = Path(root)
+        self.root = Path(root).resolve()
         self.fold = fold
         self.split = split
         self.n_way = n_way
@@ -117,12 +117,12 @@ class PASCAL5iDataset(Dataset):
 
     def _load_img(self, name: str) -> np.ndarray:
         path = self.img_dir / f"{name}.jpg"
-        img = np.array(Image.open(path).convert("RGB"))
+        img = np.array(Image.open(str(path)).convert("RGB"))
         return img
 
     def _load_mask(self, name: str) -> np.ndarray:
         path = self.mask_dir / f"{name}.png"
-        rgb = np.array(Image.open(path).convert("RGB"))
+        rgb = np.array(Image.open(str(path)).convert("RGB"))
         return _rgb_to_class_mask(rgb)
 
     def _random_crop(self, img: np.ndarray, mask: np.ndarray):
