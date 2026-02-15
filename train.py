@@ -34,7 +34,7 @@ def parse_args():
     p.add_argument("--batch_episodes", type=int, default=4, help="每批 episode 数（每个 episode 独立）")
     p.add_argument("--save_dir", type=str, default="checkpoints")
     p.add_argument("--save_every", type=int, default=10, help="每 N 轮保存一次中间模型（0 表示不保存中间模型）")
-    p.add_argument("--device", type=str, default="", help="cuda 或 cpu，留空则自动选择")
+    p.add_argument("--device", type=str, default="cuda", help="cuda 或 cpu，默认 cuda")
     p.add_argument("--clear_checkpoints", action="store_true", default=True, help="训练前清空 checkpoints 目录")
     p.add_argument("--val_episodes", type=int, default=100, help="每轮验证的 episode 数")
     p.add_argument("--run_inference", action="store_true", default=True, help="训练后自动运行推理")
