@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 
-from model import PrototypeFewShotSeg
+from model import ImprovedPrototypeFewShotSeg
 
 
 def parse_args():
@@ -47,7 +47,7 @@ def main():
     if len(args.support_img) != len(args.support_mask):
         raise SystemExit("--support_img 与 --support_mask 数量需一致")
 
-    model = PrototypeFewShotSeg().to(device)
+    model = ImprovedPrototypeFewShotSeg().to(device)
     ckpt = torch.load(args.checkpoint, map_location=device)
     if "model" in ckpt:
         model.load_state_dict(ckpt["model"], strict=True)

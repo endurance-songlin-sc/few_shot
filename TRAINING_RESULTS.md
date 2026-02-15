@@ -39,10 +39,10 @@
 ```
 checkpoints/
 ├── fold0_best.pt              # 最优模型（基于验证 IoU）
-├── fold0_last.pt              # 最终模型
-├── fold0_epoch{10,20,...}.pt  # 中间模型（可选）
 └── training_log_fold0.txt     # 训练日志
 ```
+
+> 注：只保留最优模型和最后模型，不保存中间模型以节省磁盘空间。
 
 ### 训练日志格式
 

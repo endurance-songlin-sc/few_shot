@@ -18,7 +18,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from data.dataset import PASCAL5iDataset, collate_episode
-from model import PrototypeFewShotSeg
+from model import ImprovedPrototypeFewShotSeg
 
 
 def parse_args():
@@ -33,7 +33,7 @@ def parse_args():
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--batch_episodes", type=int, default=4, help="每批 episode 数（每个 episode 独立）")
     p.add_argument("--save_dir", type=str, default="checkpoints")
-    p.add_argument("--save_every", type=int, default=10, help="每 N 轮保存一次中间模型（0 表示不保存中间模型）")
+
     p.add_argument("--device", type=str, default="cuda", help="cuda 或 cpu，默认 cuda")
     p.add_argument("--clear_checkpoints", action="store_true", default=True, help="训练前清空 checkpoints 目录")
     p.add_argument("--val_episodes", type=int, default=100, help="每轮验证的 episode 数")
@@ -97,25 +97,16 @@ def validate(model, val_loader, device, criterion, n_batches):
     return avg_loss, avg_iou
 
 
-def save_checkpoint(save_dir: Path, fold: int, epoch: int, model, opt, is_best=False):
-    """保存模型检查点"""
-    if is_best:
-        ckpt = save_dir / f"fold{fold}_best.pt"
-        torch.save({
-            "epoch": epoch,
-            "model": model.state_dict(),
-            "opt": opt.state_dict(),
-            "is_best": True
-        }, str(ckpt))
-        print(f"  保存最优模型: {ckpt}")
-    else:
-        ckpt = save_dir / f"fold{fold}_epoch{epoch}.pt"
-        torch.save({
-            "epoch": epoch,
-            "model": model.state_dict(),
-            "opt": opt.state_dict()
-        }, str(ckpt))
-        print(f"  保存中间模型: {ckpt}")
+def save_checkpoint(save_dir: Path, fold: int, epoch: int, model, opt):
+    """保存最优模型检查点"""
+    ckpt = save_dir / f"fold{fold}_best.pt"
+    torch.save({
+        "epoch": epoch,
+        "model": model.state_dict(),
+        "opt": opt.state_dict(),
+        "is_best": True
+    }, str(ckpt))
+    print(f"  保存最优模型: {ckpt}")
 
 
 def run_inference(checkpoint_path: Path, args):
@@ -217,7 +208,7 @@ def main():
     )
     
     print("构建模型...")
-    model = PrototypeFewShotSeg().to(device)
+    model = ImprovedPrototypeFewShotSeg().to(device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     criterion = nn.BCEWithLogitsLoss(reduction="mean")
     n_batches_per_epoch = (args.episodes + args.batch_episodes - 1) // args.batch_episodes
@@ -282,11 +273,7 @@ def main():
         if val_iou > best_iou:
             best_iou = val_iou
             best_epoch = epoch + 1
-            save_checkpoint(save_dir, args.fold, epoch + 1, model, opt, is_best=True)
-        
-        # 定期保存中间模型
-        if args.save_every > 0 and (epoch + 1) % args.save_every == 0:
-            save_checkpoint(save_dir, args.fold, epoch + 1, model, opt, is_best=False)
+            save_checkpoint(save_dir, args.fold, epoch + 1, model, opt)
     
     # 保存最终模型
     final_ckpt = save_dir / f"fold{args.fold}_last.pt"
