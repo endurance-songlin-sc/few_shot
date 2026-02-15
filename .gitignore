@@ -14,9 +14,27 @@ checkpoints/
 tv_download/
 voc2012/JPEGImages/
 voc2012/SegmentationClass/
+voc2012/SegmentationObject/
+voc2012/Annotations/
+
+# PASCAL-5i dataset
+pascal-5/
+
+# Generated images
+*.png
 
 # Keep voc2012 structure (ImageSets) if present
 !voc2012/ImageSets/
+voc2012/ImageSets/Action/
+voc2012/ImageSets/Layout/
+voc2012/ImageSets/Segmentation/
+voc2012/ImageSets/Main/*_trainval.txt
+voc2012/ImageSets/Main/train.txt
+voc2012/ImageSets/Main/val.txt
+voc2012/ImageSets/Main/trainval.txt
+
+# Backup directories
+*_backup_generated/
 
 # IDE
 .idea/
